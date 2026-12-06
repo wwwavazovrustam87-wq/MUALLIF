@@ -65,6 +65,12 @@ textarea#ta{font-size:18px;line-height:1.85;padding:18px;border-radius:18px;min-
 #cs{margin-left:auto;font:12px system-ui,sans-serif;color:var(--mut)}header::after{content:none}.syms{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.sym{flex:1 0 auto;min-width:34px;padding:7px 4px;font-size:17px;border-radius:12px}
 .cvr{width:200px;margin:12px auto;line-height:0;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:0 12px 26px #00000040}.cvr svg{width:100%;height:auto;display:block}.mini .cvr{width:74px;margin:0;flex:0 0 74px;box-shadow:2px 3px 8px #0003}
 .tps{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px}.tp{flex:0 0 78px;text-align:center;line-height:1.2}.tp svg{width:78px;height:auto;display:block;border-radius:3px;border:2px solid transparent}.tp.on svg{border-color:var(--ac)}.tp small{font-size:11px}
+.syms{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.sym{flex:0 0 auto;min-width:40px}
+.row .btn{white-space:nowrap;padding:11px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:13px system-ui,sans-serif;display:flex;align-items:center;gap:6px}.chips button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);font-weight:bold}.chips i{width:14px;height:14px;border-radius:50%;border:1px solid #0004;display:inline-block}
+body.kb header,body.kb nav,body.kb .hk{display:none}
+body.kb main{display:flex;flex-direction:column;padding-bottom:6px}
+body.kb textarea#ta{flex:1;min-height:0;resize:none}
 </style></head><body>
 <header>✒️ Muallif<span id="cs"></span></header>
 <main id="m"></main>
@@ -83,7 +89,7 @@ const words=t=>(t.trim().match(/\S+/g)||[]).length;
 const total=b=>b.ch.reduce((a,c)=>a+words(c.x),0);
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
 function go(t){keep();S.tab=t;save();render()}
-function render(){stopVoice();
+function render(){document.body.classList.remove('kb');stopVoice();
  const T=[["books","📚","Kitoblar"],["write","✍️","Yozish"],["notes","💡","Daftar"],["cover","🎨","Muqova"],["me","👤","Profil"]];
  $("nav").innerHTML=T.map(a=>`<button class="${S.tab==a[0]?"on":""}" onclick="go('${a[0]}')"><b>${a[1]}</b>${a[2]}</button>`).join("");
  const m=$("m");
@@ -93,16 +99,17 @@ function render(){stopVoice();
  }
  if(S.tab=="write"){
   const b=B();if(!b.ch[S.ci])S.ci=0;b.lc=S.ci;const c=b.ch[S.ci],w=total(b),p=Math.min(100,today()/S.goal*100);
-  m.innerHTML=`<div class="row"><select onchange="S.ci=+this.value;S.cp=0;S.sy=0;save();render()">${b.ch.map((x,i)=>`<option value="${i}" ${i==S.ci?"selected":""}>${esc(x.t)}</option>`).join("")}</select><button class="btn o" style="flex:0 0 auto" onclick="addCh()">+ Bob</button><button class="btn o" style="flex:0 0 auto" onclick="chs()">☰</button></div>
-  <input value="${esc(c.t)}" oninput="ap(this);B().ch[S.ci].t=this.value;save()" placeholder="Bob nomi">
+  m.innerHTML=`<div class="row hk"><select onchange="S.ci=+this.value;S.cp=0;S.sy=0;save();render()">${b.ch.map((x,i)=>`<option value="${i}" ${i==S.ci?"selected":""}>${esc(x.t)}</option>`).join("")}</select><button class="btn o" style="flex:0 0 auto" onclick="addCh()">+ Bob</button><button class="btn o" style="flex:0 0 auto" onclick="chs()">☰</button></div>
+  <input class="hk" value="${esc(c.t)}" oninput="ap(this);B().ch[S.ci].t=this.value;save()" placeholder="Bob nomi">
   <div class="syms">${symList().map(k=>`<button class="btn o sym" onpointerdown="event.preventDefault()" onclick="insK('${k=="↵"?"\\n":k}')">${k}</button>`).join("")}</div><textarea id="ta" onblur="keep();save()" onscroll="S.sy=this.scrollTop" placeholder="Hikoyangizni shu yerda yozing…" oninput="ap(this);B().ch[S.ci].x=this.value;S.cp=this.selectionStart;S.sy=this.scrollTop;save();stat()">${esc(c.x)}</textarea>
-  <div class="bar"><i id="pb" style="width:${p}%"></i></div><small id="st"></small><div class="row" style="margin-top:10px"><button class="btn" id="mic" onclick="voice()">🎤 Gapirib yozish</button><select style="flex:0 0 40%" onchange="S.vl=this.value;save()">${[["uz-UZ","O‘zbekcha"],["ru-RU","Русский"],["en-US","English"],["tr-TR","Türkçe"]].map(l=>`<option value="${l[0]}" ${(S.vl||"uz-UZ")==l[0]?"selected":""}>${l[1]}</option>`).join("")}</select></div><small>Buyruqlar: «nuqta», «vergul», «yangi qator», «abzats»</small>
-  <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="tr()">Yozuv ⇄</button><button class="btn o" onclick="spell()">🔍 Imlo</button><button class="btn" onclick="exp()">Yuklab olish</button></div>`;stat();restore();
+  <div class="bar"><i id="pb" style="width:${p}%"></i></div><small id="st"></small><div class="row hk" style="margin-top:10px"><button class="btn" id="mic" onclick="voice()">🎤 Gapirib yozish</button><select style="flex:0 0 40%" onchange="S.vl=this.value;save()">${[["uz-UZ","O‘zbekcha"],["ru-RU","Русский"],["en-US","English"],["tr-TR","Türkçe"]].map(l=>`<option value="${l[0]}" ${(S.vl||"uz-UZ")==l[0]?"selected":""}>${l[1]}</option>`).join("")}</select></div><small class="hk">Buyruqlar: «nuqta», «vergul», «yangi qator», «abzats»</small>
+  <div class="row hk" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="tr()">Yozuv ⇄</button><button class="btn o" onclick="spell()">🔍 Imlo</button><button class="btn" onclick="exp()">Yuklab olish</button></div>`;stat();restore();
  }
  if(S.tab=="cover"){
   const b=B();
   m.innerHTML=`<h2>Muqova</h2>${cov(b)}<input value="${esc(b.title)}" oninput="ap(this);B().title=this.value;save();pv()" placeholder="Kitob nomi"><input value="${esc(b.author)}" oninput="ap(this);B().author=this.value;save();pv()" placeholder="Muallif">
   <small>Shablon</small><div class="tps">${TPN.map((n,i)=>`<div class="tp ${(b.tp||0)==i?"on":""}" onclick="B().tp=${i};save();render()">${coverSVG({...b,tp:i})}<small>${n}</small></div>`).join("")}</div><input type="file" id="fi" accept="image/*" hidden onchange="pic(this)">${b.img?`<button class="btn o" style="width:100%;margin:6px 0" onclick="rmi()">Rasmni olib tashlash</button>`:""}<small>Rang</small><div class="sw">${GR.map((g,i)=>`<span class="${b.g==i?"on":""}" style="background:${g[0]}" onclick="B().g=${i};save();render()"></span>`).join("")}</div>
+  <small>Sarlavha joyi</small><div class="chips">${[["Shablon",null],["Tepa",0],["O'rta",1],["Past",2]].map(a=>`<button class="${(b.ty==null?null:b.ty)===a[1]?"on":""}" onclick="${a[1]==null?"delete B().ty":"B().ty="+a[1]};save();render()">${a[0]}</button>`).join("")}</div><small>Sarlavha rangi</small><div class="chips">${[["Shablon",""],["Oq","#ffffff"],["Qora","#111111"],["Qo'ng'ir","#4a2a1a"],["Qizil","#8b1a1a"],["Oltin","#f2c14e"]].map(a=>`<button class="${(b.tc||"")===a[1]?"on":""}" onclick="${a[1]?"B().tc='"+a[1]+"'":"delete B().tc"};save();render()">${a[1]?`<i style="background:${a[1]}"></i>`:""}${a[0]}</button>`).join("")}<button class="${b.sh?"on":""}" onclick="B().sh=${b.sh?0:1};save();render()">Soya ${b.sh?"✓":""}</button></div>
   <small>Shrift</small><select onchange="B().f=+this.value;save();render()">${["Klassik","Zamonaviy","Mashinka"].map((n,i)=>`<option value="${i}" ${b.f==i?"selected":""}>${n}</option>`).join("")}</select>
   <button class="btn o" style="width:100%;margin-top:8px" onclick="$('fi').click()">📷 O'z rasmimni yuklash</button><div class="card" style="margin-top:14px"><b>Kitob haqida</b><select onchange="B().genre=this.value;save()">${GN.map(g=>`<option ${b.genre==g?"selected":""}>${g}</option>`).join("")}</select><textarea style="min-height:110px" placeholder="Annotatsiya: kitob nima haqida?" oninput="B().about=this.value;save()">${esc(b.about||"")}</textarea></div>`;
  }
@@ -253,7 +260,7 @@ let _u=0;const _cx=document.createElement("canvas").getContext("2d");
 function coverSVG(b){const g=GR[b.g]||GR[0],f=FONTS[b.f]||FONTS[0],t=b.tp||0,id="cg"+(++_u),im=!!b.img,au=b.author||"";
 const T=(x,y,l,sz,fill,wt,anc,ex)=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+fill+'" font-weight="'+(wt||"normal")+'" text-anchor="'+(anc||"middle")+'" font-family="'+f+'" '+(ex||"")+'>'+esc(l)+'</text>';
 const ttl=(w,s)=>{const tx=b.title||"Kitob nomi";_cx.font="bold "+s+"px "+f;let L=wrap(_cx,tx,w);while(L.length>4&&s>34){s-=4;_cx.font="bold "+s+"px "+f;L=wrap(_cx,tx,w)}return{L,s}};
-const lines=(L,x,cy,lh,s,fill,anc,ex)=>L.map((l,i)=>T(x,cy-(L.length-1)*lh/2+i*lh,l,s,fill,"bold",anc,ex)).join("");
+const lines=(L,x,cy,lh,s,fill,anc,ex)=>{if(b.ty!=null)cy=[190,450,610][b.ty];if(b.tc)fill=b.tc;if(b.sh)ex=(ex||"")+' stroke="#000000aa" stroke-width="4" stroke-linejoin="round" paint-order="stroke"';return L.map((l,i)=>T(x,cy-(L.length-1)*lh/2+i*lh,l,s,fill,"bold",anc,ex)).join("")};
 const IM='<image href="'+(b.img||"")+'" width="600" height="900" preserveAspectRatio="xMidYMid slice"/><rect width="600" height="900" fill="#000" opacity=".45"/>';
 const GRD=a=>'<defs><linearGradient id="'+id+'" '+(a||'x1="0" y1="0" x2="1" y2="1"')+'><stop offset="0" stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[1]+'"/></linearGradient></defs>';
 let o="";
@@ -263,6 +270,7 @@ else if(t==2){const{L,s}=ttl(480,56);o=(im?IM:'<rect width="600" height="900" fi
 else if(t==3){const{L,s}=ttl(420,54),D=(x,y)=>'<polygon points="'+x+','+(y-16)+' '+(x+16)+','+y+' '+x+','+(y+16)+' '+(x-16)+','+y+'" fill="#f2c14e"/>';o=(im?IM:'<rect width="600" height="900" fill="'+g[0]+'"/>')+'<rect x="30" y="30" width="540" height="840" fill="none" stroke="#f2c14e" stroke-width="5"/><rect x="50" y="50" width="500" height="800" fill="none" stroke="#f2c14e" stroke-width="1.5"/>'+D(50,50)+D(550,50)+D(50,850)+D(550,850)+lines(L,300,380,s*1.2,s,"#fff6e4")+'<rect x="250" y="585" width="100" height="3" fill="#f2c14e"/>'+T(300,760,au,30,"#f2c14e","normal","middle",'letter-spacing="2"')}
 else if(t==4){const{L,s}=ttl(460,54),st=[[80,90],[160,300],[520,120],[470,330],[110,420],[540,480],[60,640],[300,70]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="3" fill="#fff6e4" opacity=".8"/>').join("");o='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+g[1]+'"/><stop offset="1" stop-color="#0b0b14"/></linearGradient><mask id="m'+id+'"><rect width="600" height="900" fill="#fff"/><circle cx="332" cy="212" r="78" fill="#000"/></mask></defs>'+(im?IM:'<rect width="600" height="900" fill="url(#'+id+')"/>')+st+'<circle cx="300" cy="230" r="86" fill="#fff6e4" mask="url(#m'+id+')"/>'+lines(L,300,560,s*1.2,s,"#fff6e4","middle",'font-style="italic"')+T(300,830,au,30,"#fff6e4cc","normal","middle",'letter-spacing="2"')}
 else{const{L,s}=ttl(440,54),lh=s*1.2,bh=L.length*lh+60;o=(im?IM:'<rect width="600" height="900" fill="#fff6e4"/>')+'<polygon points="0,0 600,0 0,520" fill="'+g[0]+'" opacity=".92"/><polygon points="600,900 600,380 80,900" fill="'+g[1]+'" opacity=".92"/><rect x="50" y="300" width="500" height="'+bh+'" fill="#fff" opacity=".94"/>'+lines(L,300,300+bh/2-4,lh,s,g[1])+T(550,850,au,30,"#fff","normal","end",'letter-spacing="2"')}
+if(b.ty!=null){o=o.replace(/<rect x="\d+" y="\d+" width="(80|100)" height="[346]"[^>]*\/>/g,'').replace(/<circle cx="300" cy="620" r="7"[^>]*\/>/,'').replace(/<rect x="50" y="300" width="500"[^>]*\/>/,'')}
 return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">'+o+'</svg>'}
 function cov(b,cls=""){return '<div class="cvr '+cls+'">'+coverSVG(b)+'</div>'}
 function pv(){const w=document.querySelector(".cvr");if(w)w.innerHTML=coverSVG(B())}
@@ -280,4 +288,7 @@ document.addEventListener("visibilitychange",()=>{if(!AU)return;if(document.hidd
 addEventListener("pagehide",()=>{keep();save()});document.addEventListener("visibilitychange",()=>{keep();save()});
 render();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='ta')document.body.classList.add('kb')});
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='ta')setTimeout(()=>{if(document.activeElement!==$('ta'))document.body.classList.remove('kb')},150)});
 </script></body></html>
