@@ -69,6 +69,7 @@ textarea#ta{font-size:18px;line-height:1.85;padding:18px;border-radius:18px;min-
 .row .btn{white-space:nowrap;padding:11px 10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:13px system-ui,sans-serif;display:flex;align-items:center;gap:6px}.chips button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);font-weight:bold}.chips i{width:14px;height:14px;border-radius:50%;border:1px solid #0004;display:inline-block}
 body.kb header,body.kb nav,body.kb .hk{display:none}
+.kbdone{display:none;flex:0 0 auto;position:sticky;left:0;z-index:2;padding:7px 12px;font-size:15px}body.kb .kbdone{display:block}
 body.kb main{display:flex;flex-direction:column;padding-bottom:6px}
 body.kb textarea#ta{flex:1;min-height:0;resize:none}
 </style></head><body>
@@ -101,7 +102,7 @@ function render(){document.body.classList.remove('kb');stopVoice();
   const b=B();if(!b.ch[S.ci])S.ci=0;b.lc=S.ci;const c=b.ch[S.ci],w=total(b),p=Math.min(100,today()/S.goal*100);
   m.innerHTML=`<div class="row hk"><select onchange="S.ci=+this.value;S.cp=0;S.sy=0;save();render()">${b.ch.map((x,i)=>`<option value="${i}" ${i==S.ci?"selected":""}>${esc(x.t)}</option>`).join("")}</select><button class="btn o" style="flex:0 0 auto" onclick="addCh()">+ Bob</button><button class="btn o" style="flex:0 0 auto" onclick="chs()">☰</button></div>
   <input class="hk" value="${esc(c.t)}" oninput="ap(this);B().ch[S.ci].t=this.value;save()" placeholder="Bob nomi">
-  <div class="syms">${symList().map(k=>`<button class="btn o sym" onpointerdown="event.preventDefault()" onclick="insK('${k=="↵"?"\\n":k}')">${k}</button>`).join("")}</div><textarea id="ta" onblur="keep();save()" onscroll="S.sy=this.scrollTop" placeholder="Hikoyangizni shu yerda yozing…" oninput="ap(this);B().ch[S.ci].x=this.value;S.cp=this.selectionStart;S.sy=this.scrollTop;save();stat()">${esc(c.x)}</textarea>
+  <div class="syms"><button class="btn kbdone" onpointerdown="event.preventDefault()" onclick="$('ta').blur()">✓ Tayyor</button>${symList().map(k=>`<button class="btn o sym" onpointerdown="event.preventDefault()" onclick="insK('${k=="↵"?"\\n":k}')">${k}</button>`).join("")}</div><textarea id="ta" onblur="keep();save()" onscroll="S.sy=this.scrollTop" placeholder="Hikoyangizni shu yerda yozing…" oninput="ap(this);B().ch[S.ci].x=this.value;S.cp=this.selectionStart;S.sy=this.scrollTop;save();stat()">${esc(c.x)}</textarea>
   <div class="bar"><i id="pb" style="width:${p}%"></i></div><small id="st"></small><div class="row hk" style="margin-top:10px"><button class="btn" id="mic" onclick="voice()">🎤 Gapirib yozish</button><select style="flex:0 0 40%" onchange="S.vl=this.value;save()">${[["uz-UZ","O‘zbekcha"],["ru-RU","Русский"],["en-US","English"],["tr-TR","Türkçe"]].map(l=>`<option value="${l[0]}" ${(S.vl||"uz-UZ")==l[0]?"selected":""}>${l[1]}</option>`).join("")}</select></div><small class="hk">Buyruqlar: «nuqta», «vergul», «yangi qator», «abzats»</small>
   <div class="row hk" style="margin-top:10px;flex-wrap:wrap"><button class="btn o" onclick="tr()">Yozuv ⇄</button><button class="btn o" onclick="spell()">🔍 Imlo</button><button class="btn" onclick="exp()">Yuklab olish</button></div>`;stat();restore();
  }
