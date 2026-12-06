@@ -1,6 +1,6 @@
 {
  "id": "./",
- "name": "Muallif: kitob yozish makoni",
+ "name": "Muallif",
  "short_name": "Muallif",
  "description": "O‘zbek tilida kitob yozing, muqova yarating va EPUB yoki PDF qilib yuklab oling.",
  "start_url": "./",
